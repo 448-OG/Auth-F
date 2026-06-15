@@ -84,6 +84,12 @@ impl Tai64NTimestamp {
     }
 }
 
+impl From<[u8; 12]> for Tai64NTimestamp {
+    fn from(value: [u8; 12]) -> Self {
+        Self(value)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Clone, Copy, Encode, Decode, thiserror::Error)]
 pub enum TaiTimestampError {
     #[error("Invalid Tai64N timestamp bytes")]
