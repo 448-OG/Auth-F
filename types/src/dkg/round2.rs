@@ -32,20 +32,14 @@ impl Round2SecretBytes {
 }
 
 #[derive(Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Encode, Decode, Hash)]
-pub struct Round2PackageBytes {
-    pub bytes: Vec<u8>,
-    pub avk: AsymmetricVerifyingKeyBytes,
-}
+pub struct Round2PackageBytes(Vec<u8>);
 
 #[cfg(feature = "frost_ops")]
 impl Round2PackageBytes {
     pub fn parse<C: Ciphersuite>(
         package: &frost_core::keys::dkg::round2::Package<C>,
-        avk: AsymmetricVerifyingKeyBytes,
     ) -> FrostOpsResult<Self> {
-        let bytes = package.serialize()?;
-
-        Ok(Self { bytes, avk })
+        Ok(Self(package.serialize()?))
     }
 
     pub fn encode(&self) -> Vec<u8> {
@@ -60,11 +54,7 @@ impl Round2PackageBytes {
         &self,
     ) -> FrostOpsResult<frost_core::keys::dkg::round2::Package<C>> {
         Ok(frost_core::keys::dkg::round2::Package::<C>::deserialize(
-            &self.bytes,
+            &self.0,
         )?)
-    }
-
-    pub fn asymmetric_verifying_key(&self) -> AsymmetricVerifyingKeyBytes {
-        self.avk
     }
 }
