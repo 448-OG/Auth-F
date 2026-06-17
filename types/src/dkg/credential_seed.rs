@@ -147,10 +147,12 @@ impl FrostCredentialSeed {
         self.0.as_slice()
     }
 
+    #[cfg(feature = "frost_ops")]
     pub fn encode(&self) -> Vec<u8> {
         bitcode::encode(self)
     }
 
+    #[cfg(feature = "frost_ops")]
     pub fn decode(bytes: &[u8]) -> FrostOpsResult<Self> {
         bitcode::decode(bytes).or(Err(FrostOpsError::InvalidFrostCredentialSeed))
     }
