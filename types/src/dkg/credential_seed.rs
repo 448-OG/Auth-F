@@ -1,13 +1,13 @@
-use core::fmt;
-
 use bitcode::{Decode, Encode};
+
+use core::fmt;
+use std::borrow::Cow;
 
 use zeroize::{Zeroize, ZeroizeOnDrop};
 #[cfg(feature = "frost_ops")]
 use {
     crate::{FrostOpsError, FrostOpsResult, RandomBytes},
     frost_core::Ciphersuite,
-    std::borrow::Cow,
 };
 
 #[cfg(feature = "email")]

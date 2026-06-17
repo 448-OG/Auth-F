@@ -7,8 +7,6 @@ use {
     frost_core::{Ciphersuite, keys::dkg::round2},
 };
 
-use crate::AsymmetricVerifyingKeyBytes;
-
 #[derive(
     Debug, PartialEq, Eq, PartialOrd, Ord, Clone, Encode, Decode, Zeroize, Hash, ZeroizeOnDrop,
 )]
