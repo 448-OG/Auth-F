@@ -16,11 +16,13 @@ use email_address::{EmailAddress, Options as EmailOptions};
 /// The `seed` can reconstruct the frost_identifier and is useful in keeping
 /// the bytes sent over a network small instead of sending the FROST Identifier
 /// together with the seed.
-#[derive(PartialEq, Eq, PartialOrd, Ord, Clone, Hash, Encode, Decode, Zeroize, ZeroizeOnDrop)]
+#[derive(
+    PartialEq, Default, Eq, PartialOrd, Ord, Clone, Hash, Encode, Decode, Zeroize, ZeroizeOnDrop,
+)]
 pub struct FrostCredentialSeed(Vec<u8>);
 
-#[cfg(feature = "frost_ops")]
 impl FrostCredentialSeed {
+    #[cfg(feature = "frost_ops")]
     pub fn new<C: Ciphersuite>(
         credential_type: FrostCredentialType,
         seed: impl AsRef<[u8]> + ToString,
@@ -45,6 +47,7 @@ impl FrostCredentialSeed {
         Ok(Self(seed_outcome))
     }
 
+    #[cfg(feature = "frost_ops")]
     pub fn new_anonymous<C: Ciphersuite>() -> FrostOpsResult<Self> {
         let bytes = RandomBytes::<32>::generate();
         let seed = faster_hex::hex_string_upper(bytes?.expose().as_slice());
@@ -52,7 +55,7 @@ impl FrostCredentialSeed {
         Self::new::<C>(FrostCredentialType::Anonymous, seed)
     }
 
-    #[cfg(feature = "email")]
+    #[cfg(all(feature = "email", feature = "frost_ops"))]
     pub fn new_with_email<C: Ciphersuite>(email_address: &str) -> FrostOpsResult<Self> {
         let email_address = email_address.trim();
 
@@ -63,7 +66,7 @@ impl FrostCredentialSeed {
         Self::new::<C>(FrostCredentialType::Email, email_address)
     }
 
-    #[cfg(feature = "email")]
+    #[cfg(all(feature = "email", feature = "frost_ops"))]
     pub fn new_with_email_strict<C: Ciphersuite>(
         username: &str,
         sld_tld: &str,
@@ -87,6 +90,7 @@ impl FrostCredentialSeed {
     }
 
     /// Can be a username or even a phone number (as long as the phone number is a String)
+    #[cfg(feature = "frost_ops")]
     pub fn new_with_username<C: Ciphersuite>(username: &str) -> FrostOpsResult<Self> {
         let username = username.trim();
 
@@ -109,6 +113,7 @@ impl FrostCredentialSeed {
             .into()
     }
 
+    #[cfg(feature = "frost_ops")]
     pub fn frost_identifier<C: Ciphersuite>(&self) -> FrostOpsResult<frost_core::Identifier<C>> {
         let outcome = frost_core::Identifier::derive(self.seed_bytes())?;
 
@@ -181,7 +186,6 @@ impl Zeroize for FrostCredentialType {
     }
 }
 
-#[cfg(feature = "frost_ops")]
 impl From<FrostCredentialType> for u8 {
     fn from(identifier_type: FrostCredentialType) -> Self {
         match identifier_type {
