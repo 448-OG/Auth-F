@@ -15,7 +15,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop};
 
 use crate::{FrostIdentifierBytes, FrostSigningShareBytes};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Encode, Decode)]
 pub struct FrostKeyPackageBytes {
     identifier: FrostIdentifierBytes,
     signing_share: FrostSigningShareBytes,
