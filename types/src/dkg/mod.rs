@@ -8,7 +8,6 @@ pub mod round1;
 
 pub mod round2;
 
-#[cfg(feature = "frost_ops")]
 pub mod finalized;
 
 mod state;
